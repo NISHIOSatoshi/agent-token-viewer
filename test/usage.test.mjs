@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeCodex, normalizeClaude, normalizeCursor, present, STALE_MS } from '../extension/lib/usage.js';
-test('CursorのCursor ModelsとOther Modelsを分離し、金額の残りゼロと混同しない', () => {
+test('Grok BuildのGrok Build ModelsとOther Modelsを分離し、金額の残りゼロと混同しない', () => {
   const data = normalizeCursor({ membershipType: 'pro', billingCycleEnd: '2026-11-07T05:11:40Z', individualUsage: { plan: { enabled: true, limit: 2000, remaining: 0, totalPercentUsed: 29.9365, apiPercentUsed: 62.5778 } } });
-  assert.equal(data.meters[0].label, 'Cursor Models');
+  assert.equal(data.meters[0].label, 'Grok Build Models');
   assert.ok(Math.abs(data.meters[0].remainingPercent - 70.0635) < 0.0001);
   assert.ok(Math.abs(data.meters[1].remainingPercent - 37.4222) < 0.0001);
   assert.equal(data.meters[0].resetsAt, '2026-11-07T05:11:40.000Z');
@@ -14,7 +14,7 @@ test('CursorのCursor ModelsとOther Modelsを分離し、金額の残りゼロ�
   assert.equal(data.meters[0].compact, undefined);
   assert.equal(data.meters[1].compact, true);
 });
-test('CursorのOther ModelsとGrok Botをコンパクトにし、請求リセットで区切る', () => {
+test('Grok BuildのOther ModelsとGrok Botをコンパクトにし、請求リセットで区切る', () => {
   const data = normalizeCursor({
     membershipType: 'pro',
     billingCycleEnd: '2026-11-07T05:11:40Z',
@@ -22,7 +22,7 @@ test('CursorのOther ModelsとGrok Botをコンパクトにし、請求リセッ
     sand: { usagePercent: 12.5, nextResetTimestampUtc: '2026-11-14T00:00:00.000Z', hasNonZeroIncludedLimit: true, includedLimitZero: false, usesPooledEnterpriseAllowance: false },
   });
   assert.equal(data.meters.length, 3);
-  assert.equal(data.meters[0].label, 'Cursor Models');
+  assert.equal(data.meters[0].label, 'Grok Build Models');
   assert.equal(data.meters[0].compact, undefined);
   assert.equal(data.meters[0].resetsAt, '2026-11-07T05:11:40.000Z');
   assert.equal(data.meters[1].compact, true);

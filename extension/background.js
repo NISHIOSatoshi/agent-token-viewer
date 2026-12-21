@@ -70,7 +70,7 @@ async function sandUsage() {
 }
 async function cursor() {
   const data = await json('https://cursor.com/api/usage-summary');
-  if (!data.individualUsage?.plan) throw new Error('Cursorの利用状況の形式を確認できません。');
+  if (!data.individualUsage?.plan) throw new Error('Grok Buildの利用状況の形式を確認できません。');
   const sand = await sandUsage();
   return sand
     ? { membershipType: data.membershipType, billingCycleEnd: data.billingCycleEnd, individualUsage: data.individualUsage, sand }

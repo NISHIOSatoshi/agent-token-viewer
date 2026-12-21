@@ -79,7 +79,7 @@ test('各サービスの正規化値だけを保存し、認証や会話情報�
   for (const secret of ['private', 'test-secret', 'account-id']) assert.ok(!JSON.stringify(r.store).includes(secret));
   assert.ok(r.calls.every(url => url.startsWith('https://')));
 });
-test('Grok Bot失敗時もCursor本体を保存する', async () => {
+test('Grok Bot失敗時もGrok Build本体を保存する', async () => {
   const r = runtime(url => url.endsWith('/get-sand-usage-status') ? response({}, 500) : successfulFetch(url));
   await r.collect();
   assert.equal(r.store['service:cursor'].meters.length, 2);

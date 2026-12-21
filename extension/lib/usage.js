@@ -60,14 +60,14 @@ function normalizeCursorSand(sand) {
 
 export function normalizeCursor(data) {
   const plan = data.individualUsage?.plan;
-  if (!plan) throw new Error('Cursorの利用サマリー形式が変わりました。');
+  if (!plan) throw new Error('Grok Buildの利用サマリー形式が変わりました。');
   // 上限ゼロのアカウントを残量100%として扱わない。
   const valid = plan.enabled === true && (typeof plan.limit === 'number' && plan.limit > 0);
   const extra = { resetLabel: '請求期間終了', windowMinutes: billingCycleMinutes(data.billingCycleEnd) };
   const grok = normalizeCursorSand(data.sand);
-  // Cursor ModelsとOther Modelsは同じ請求期間でリセットされるため、どちらにも請求期間終了を出す。
+  // Grok Build ModelsとOther Modelsは同じ請求期間でリセットされるため、どちらにも請求期間終了を出す。
   const meters = [
-    meter('total', 'Cursor Models', valid ? plan.totalPercentUsed : null, data.billingCycleEnd, extra),
+    meter('total', 'Grok Build Models', valid ? plan.totalPercentUsed : null, data.billingCycleEnd, extra),
     meter('other', 'Other Models', valid ? plan.apiPercentUsed : null, data.billingCycleEnd, { ...extra, compact: true }),
   ];
   if (grok) meters.push(grok);
