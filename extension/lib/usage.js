@@ -2,6 +2,9 @@ export const REFRESH_MS = 180_000;
 export const STALE_MS = REFRESH_MS * 2;
 const FIVE_HOUR_MINUTES = 300;
 const WEEK_MINUTES = 10080;
+// 経過割合が分からない枠の色分け基準。
+const WARN_USED_PERCENT = 50; // 使用量がこの値以上で黄
+const DANGER_USED_PERCENT = 75; // 使用量がこの値以上で赤
 
 function percent(value) {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
@@ -13,7 +16,7 @@ function iso(value) {
   return Number.isFinite(date.getTime()) ? date.toISOString() : null;
 }
 
-// 窓の長さ（分）。正の有限値のみ採用し、不明ならnull。画面の経過リングに使う。
+// 窓の長さ（分）。正の有限値のみ採用し、不明ならnull。画面の経過リングと目安線に使う。
 function windowMinutes(value) {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
 }
@@ -26,6 +29,23 @@ function billingCycleMinutes(end) {
   const lastDayOfPrevMonth = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 0)).getUTCDate();
   const start = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - 1, Math.min(date.getUTCDate(), lastDayOfPrevMonth), date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds());
   return windowMinutes((endMs - start) / 60000);
+}
+
+// 窓の経過割合（0〜1）。窓の長さかリセット時刻が不明、またはリセット済みならnull。
+export function elapsedRatio(item, now = Date.now()) {
+  const resetMs = Date.parse(item.resetsAt);
+  if (!(item.windowMinutes > 0) || !Number.isFinite(resetMs) || resetMs <= now) return null;
+  const windowMs = item.windowMinutes * 60000;
+  return Math.min(1, Math.max(0, (windowMs - (resetMs - now)) / windowMs));
+}
+
+// メーターの色分け。経過の目安を超えたら黄、目安から100%までの半分を超えたら赤。
+export function usageLevel(item, now = Date.now()) {
+  const used = item.usedPercent;
+  const elapsed = elapsedRatio(item, now);
+  if (elapsed == null) return used >= DANGER_USED_PERCENT ? 'danger' : used >= WARN_USED_PERCENT ? 'warn' : 'good';
+  const pace = elapsed * 100;
+  return used > (100 + pace) / 2 ? 'danger' : used > pace ? 'warn' : 'good';
 }
 
 function meter(id, label, used, resetsAt, extra = {}) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeCodex, normalizeClaude, normalizeCursor, present, STALE_MS } from '../extension/lib/usage.js';
+import { normalizeCodex, normalizeClaude, normalizeCursor, present, elapsedRatio, usageLevel, STALE_MS } from '../extension/lib/usage.js';
 test('Grok BuildのGrok Build ModelsとOther Modelsを分離し、金額の残りゼロと混同しない', () => {
   const data = normalizeCursor({ membershipType: 'pro', billingCycleEnd: '2026-11-07T05:11:40Z', individualUsage: { plan: { enabled: true, limit: 2000, remaining: 0, totalPercentUsed: 29.9365, apiPercentUsed: 62.5778 } } });
   assert.equal(data.meters[0].label, 'Grok Build Models');
@@ -84,4 +84,24 @@ test('請求期間の長さは月末でも1か月前に丸めて推定し、終�
   assert.equal(normalizeCursor({ ...base, billingCycleEnd: '2026-03-31T00:00:00Z' }).meters[1].windowMinutes, 31 * 1440);
   assert.equal(normalizeCursor({ ...base, billingCycleEnd: '2026-03-30T00:00:00Z' }).meters[1].windowMinutes, 30 * 1440);
   assert.equal(normalizeCursor({ ...base, billingCycleEnd: null }).meters[1].windowMinutes, null);
+});
+test('経過割合は0〜1に収め、窓の長さ・リセット時刻が不明かリセット済みならnullにする', () => {
+  const now = Date.parse('2026-11-08T00:00:00Z');
+  const at = minutes => ({ windowMinutes: 300, resetsAt: new Date(now + minutes * 60000).toISOString() });
+  assert.equal(elapsedRatio(at(225), now), 0.25);
+  assert.equal(elapsedRatio(at(300), now), 0);
+  assert.equal(elapsedRatio(at(400), now), 0);
+  assert.equal(elapsedRatio(at(0), now), null);
+  assert.equal(elapsedRatio({ windowMinutes: null, resetsAt: at(60).resetsAt }, now), null);
+  assert.equal(elapsedRatio({ windowMinutes: 300, resetsAt: null }, now), null);
+});
+test('色分けは経過の目安超えで黄、残りの半分超えで赤にする', () => {
+  const now = Date.parse('2026-11-08T00:00:00Z');
+  const resetsAt = new Date(now + 180 * 60000).toISOString(); // 300分の枠で経過40%
+  const level = usedPercent => usageLevel({ usedPercent, windowMinutes: 300, resetsAt }, now);
+  assert.deepEqual([40, 41, 70, 71].map(level), ['good', 'warn', 'warn', 'danger']);
+});
+test('経過時間が分からない枠は50%と75%で色分けする', () => {
+  const level = usedPercent => usageLevel({ usedPercent, windowMinutes: null, resetsAt: null });
+  assert.deepEqual([49, 50, 74, 75].map(level), ['good', 'warn', 'warn', 'danger']);
 });

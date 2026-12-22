@@ -74,8 +74,12 @@ try {
   await client.call('Log.enable', {}, sessionId);
   try { await retry(() => client.eval(`document.querySelectorAll('.card').length === 3 && document.querySelector('#refresh').textContent === '更新' && document.querySelectorAll('.number')[0]?.textContent === '12'`, sessionId)); } catch (error) { console.log('DOM', await client.eval(`document.body.innerText`,sessionId)); console.log('STORE', await client.eval(`chrome.storage.local.get(null)`,sessionId)); console.log('EVENTS',JSON.stringify(client.events.filter(e=>e.method.includes('exception')||e.method.includes('entryAdded')))); throw error; }
   assert.equal(await client.eval(`document.querySelectorAll('.number')[0].textContent`, sessionId), '12');
+  // 1時間後にリセットする5時間枠は、使用量表示で左から約80%に目安線が出る。
+  const markerLeft = () => client.eval(`parseFloat(document.querySelector('.card .marker').style.left)`, sessionId);
+  assert.ok(Math.abs(await markerLeft() - 80) < 1);
   await client.eval(`document.querySelector('#mode-toggle').click(); document.querySelector('#theme-toggle').click(); true`, sessionId);
   await retry(() => client.eval(`document.documentElement.dataset.theme === 'dark' && document.querySelectorAll('.number')[0].textContent === '88'`, sessionId));
+  assert.ok(Math.abs(await markerLeft() - 20) < 1);
   await client.call('Page.reload', {}, sessionId);
   await retry(() => client.eval(`document.querySelectorAll('.card').length === 3 && document.documentElement.dataset.theme === 'dark' && document.querySelectorAll('.number')[0].textContent === '88'`, sessionId));
   await client.eval(`document.querySelector('#refresh').click(); true`, sessionId);

@@ -52,12 +52,15 @@
 #services .meter .consumed{grid-area:consumed;margin:0;font-size:var(--fs-micro);text-align:right}
 #services .meter .reset{grid-area:reset;min-height:0;gap:0;align-items:flex-end;font-size:var(--fs-micro);text-align:right}
 #services .meter .reset strong{font-size:var(--fs-meta)}
-#services .meter .track{grid-area:track;margin-top:8px}
+#services .meter .bar{grid-area:track;margin-top:8px;position:relative}
 #services .meter.compact{margin-top:8px;padding:8px 12px}
 #services .meter.compact .value{margin:2px 0}
 #services .meter.compact .number{font-size:24px}
 #services .meter.compact .unit{font-size:13px}
-#services .meter.compact .track{margin-top:6px}
+#services .meter.compact .bar{margin-top:6px}
+/* 目安線: trackはoverflow:hiddenのため、barを基準に上下へはみ出させる */
+#services .meter .marker{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;border-radius:1px;background:#f4f6f9}
+:root:not([data-theme=dark]) #services .meter .marker{background:#1c2430}
 :root:not([data-theme=dark]) #services .meter{background:#f7f9fc;border-color:#dde3ec}
 
 /* 窓の経過時間リング: リセット表示の左に置く。テキストは右列、リングは左列で2行分 */
